@@ -1,57 +1,61 @@
-CREATE DATABASE IF NOT EXISTS tourism
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE tourism_db;
+USE tourism_db;
 
-USE tourism;
-
-CREATE TABLE service_type (
-    service_type_id INT AUTO_INCREMENT PRIMARY KEY,
-    type_name VARCHAR(100) NOT NULL UNIQUE,
-    description VARCHAR(255)
-) ENGINE=InnoDB;
-
-CREATE TABLE country (
-    country_id INT AUTO_INCREMENT PRIMARY KEY,
-    country_name VARCHAR(100) NOT NULL UNIQUE,
-    region VARCHAR(100)
-) ENGINE=InnoDB;
-
-CREATE TABLE customer (
-    customer_id INT AUTO_INCREMENT PRIMARY KEY,
-    full_name VARCHAR(150) NOT NULL,
-    phone VARCHAR(30),
+-- 1. Справочник клиентов
+CREATE TABLE clients (
+    client_id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
     email VARCHAR(100),
-    passport_no VARCHAR(20) UNIQUE
-) ENGINE=InnoDB;
+    passport_number VARCHAR(20) NOT NULL UNIQUE
+);
 
-CREATE TABLE tour (
-    tour_id INT AUTO_INCREMENT PRIMARY KEY,
-    tour_name VARCHAR(150) NOT NULL,
-    country_id INT NOT NULL,
-    service_type_id INT NOT NULL,
+-- 2. Справочник типов туров
+CREATE TABLE tour_types (
+    tour_type_id INT AUTO_INCREMENT PRIMARY KEY,
+    tour_name VARCHAR(100) NOT NULL,
+    country VARCHAR(100) NOT NULL,
     duration_days INT NOT NULL,
-    price DECIMAL(10,2) NOT NULL,
-    start_date DATE,
-    FOREIGN KEY (country_id) REFERENCES country(country_id)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT,
-    FOREIGN KEY (service_type_id) REFERENCES service_type(service_type_id)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT
-) ENGINE=InnoDB;
+    price DECIMAL(10,2) NOT NULL
+);
 
-CREATE TABLE tour_order (
+-- 3. Справочник услуг
+CREATE TABLE services (
+    service_id INT AUTO_INCREMENT PRIMARY KEY,
+    service_name VARCHAR(100) NOT NULL,
+    service_price DECIMAL(10,2) NOT NULL
+);
+
+-- 4. Справочник менеджеров
+CREATE TABLE managers (
+    manager_id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    position_name VARCHAR(100) NOT NULL,
+    phone VARCHAR(20) NOT NULL
+);
+
+-- 5. Таблица заказов
+CREATE TABLE tour_orders (
     order_id INT AUTO_INCREMENT PRIMARY KEY,
-    customer_id INT NOT NULL,
-    tour_id INT NOT NULL,
+    client_id INT NOT NULL,
+    tour_type_id INT NOT NULL,
+    service_id INT NULL,
+    manager_id INT NOT NULL,
     order_date DATE NOT NULL,
-    quantity INT NOT NULL DEFAULT 1,
-    total_amount DECIMAL(10,2) NOT NULL,
-    order_status VARCHAR(50) NOT NULL DEFAULT 'Новый',
-    FOREIGN KEY (customer_id) REFERENCES customer(customer_id)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT,
-    FOREIGN KEY (tour_id) REFERENCES tour(tour_id)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT
-) ENGINE=InnoDB;
+    departure_date DATE NOT NULL,
+    people_count INT NOT NULL,
+    total_cost DECIMAL(10,2) NOT NULL,
+    order_status VARCHAR(30) NOT NULL,
+
+    CONSTRAINT fk_orders_clients
+        FOREIGN KEY (client_id) REFERENCES clients(client_id),
+
+    CONSTRAINT fk_orders_tours
+        FOREIGN KEY (tour_type_id) REFERENCES tour_types(tour_type_id),
+
+    CONSTRAINT fk_orders_services
+        FOREIGN KEY (service_id) REFERENCES services(service_id),
+
+    CONSTRAINT fk_orders_managers
+        FOREIGN KEY (manager_id) REFERENCES managers(manager_id)
+);
